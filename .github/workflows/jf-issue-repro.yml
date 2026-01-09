@@ -1,0 +1,26 @@
+name: Jamie Issue Repro
+
+on:
+  pull_request:
+
+jobs:
+  setup:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout source code
+        uses: actions/checkout@v4
+
+      - name: install node
+        uses: actions/setup-node@v4
+
+      - name: install CLI
+        run: |
+          npm install -g @salesforce/cli
+      - name: create scratch org
+        run: sf org create scratch -f config/project-scratch-def.json -a myscratch
+
+      - name: deploy
+        run: sf project deploy start -o myscratch -w 20
+
+      - name: run tests
+        run: sf apex run test -l AllTestsInOrg -w 50 -o myscratch -c -r json -d temp
